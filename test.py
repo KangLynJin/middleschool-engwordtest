@@ -60,7 +60,6 @@ def load_words_from_excel(excel_path: str, fingerprint: str) -> list[dict]:
             meaning_idx = header.index("뜻")
             score_idx = header.index("난이도(점수)")
         except ValueError:
-            # 헤더명이 다를 경우 앞 3개 열(A, B, C)을 기본값으로 사용
             word_idx, meaning_idx, score_idx = 0, 1, 2
 
         for row in rows[1:]:
@@ -152,7 +151,6 @@ if not words_data:
     )
     st.stop()
 
-# 파일이 바뀌면 기존 퀴즈 세트를 새 데이터 기준으로 재생성
 if st.session_state.get("data_fingerprint") != fingerprint or "quiz_words" not in st.session_state:
     st.session_state.data_fingerprint = fingerprint
     st.session_state.quiz_words = generate_100_point_quiz(words_data)
@@ -347,7 +345,7 @@ html_code = f"""
   .hint-small {{
     font-size: 12px;
     color: #6b7280;
-    margin-top: 4px;
+    margin-top: 6px;
   }}
 </style>
 </head>
@@ -380,7 +378,7 @@ html_code = f"""
 
   <div class="audio-area">
     <button type="button" class="btn-sub" onclick="speakCurrent()">🔊 발음 다시 듣기</button>
-    <div class="hint-small">발음이 안 들리면 기기 음량을 확인하거나 버튼을 눌러주세요.</div>
+    <div id="audio-status" class="hint-small">발음이 안 들리면 기기 음량(아이폰은 무음 스위치)을 확인하고 버튼을 눌러주세요.</div>
   </div>
 
   <div class="input-group">
@@ -433,17 +431,70 @@ html_code = f"""
   let startTime = 0;
   let results = [];
   let isTransitioning = false;
+  let availableVoices = [];
 
   document.getElementById("q-count").innerText = QUESTIONS.length;
   document.getElementById("q-total").innerText = QUESTIONS.length;
 
-  function speakWord(text) {{
+  function loadVoices() {{
     if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = "en-US";
-    utter.rate = 0.92;
-    window.speechSynthesis.speak(utter);
+    availableVoices = window.speechSynthesis.getVoices() || [];
+  }}
+
+  loadVoices();
+  if ("speechSynthesis" in window && typeof window.speechSynthesis.onvoiceschanged !== "undefined") {{
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+  }}
+
+  function pickEnglishVoice() {{
+    if (!availableVoices.length) {{
+      loadVoices();
+    }}
+    return (
+      availableVoices.find(v => v.lang === "en-US") ||
+      availableVoices.find(v => v.lang && v.lang.toLowerCase().startsWith("en-us")) ||
+      availableVoices.find(v => v.lang && v.lang.toLowerCase().startsWith("en")) ||
+      null
+    );
+  }}
+
+  function speakWord(text) {{
+    const statusEl = document.getElementById("audio-status");
+    if (!("speechSynthesis" in window)) {{
+      if (statusEl) statusEl.innerText = "이 브라우저는 음성 합성을 지원하지 않습니다. 크롬/사파리로 열어주세요.";
+      return;
+    }}
+
+    try {{
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      const voice = pickEnglishVoice();
+      if (voice) {{
+        utter.voice = voice;
+        utter.lang = voice.lang;
+      }} else {{
+        utter.lang = "en-US";
+      }}
+      utter.rate = 0.9;
+      utter.pitch = 1.0;
+      utter.volume = 1.0;
+
+      utter.onstart = () => {{
+        if (statusEl) statusEl.innerText = "🔊 발음 재생 중...";
+      }};
+      utter.onend = () => {{
+        if (statusEl) statusEl.innerText = "안 들리면 '발음 다시 듣기'를 눌러주세요.";
+      }};
+      utter.onerror = () => {{
+        if (statusEl) statusEl.innerText = "음성 재생이 제한되었습니다. '발음 다시 듣기' 버튼을 눌러주세요.";
+      }};
+
+      setTimeout(() => {{
+        window.speechSynthesis.speak(utter);
+      }}, 60);
+    }} catch (err) {{
+      if (statusEl) statusEl.innerText = "음성 재생 중 오류가 발생했습니다. 버튼을 다시 눌러주세요.";
+    }}
   }}
 
   function speakCurrent() {{
@@ -453,6 +504,13 @@ html_code = f"""
   }}
 
   function startQuiz() {{
+    if ("speechSynthesis" in window) {{
+      loadVoices();
+      const warmup = new SpeechSynthesisUtterance(" ");
+      warmup.lang = "en-US";
+      warmup.volume = 0.01;
+      window.speechSynthesis.speak(warmup);
+    }}
     document.getElementById("start-screen").style.display = "none";
     document.getElementById("quiz-screen").style.display = "block";
     currentIndex = 0;
