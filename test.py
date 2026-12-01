@@ -352,12 +352,12 @@ html_code = f"""
 <body>
 
 <div id="start-screen" class="card center">
-  <div class="badge">6과 · 7과 · 8과 통합 출제 | 제한시간 10초</div>
+  <div class="badge">6과 · 7과 · 8과 통합 출제 | 제한시간 15초</div>
   <div class="title">발음을 듣고 스펠링과 뜻을 입력하세요</div>
   <div class="desc">
     • 총 <strong id="q-count">0</strong>문항 / 난이도별 배점(1~3점) 합계 <strong>100점</strong> 자동 구성<br/>
     • 문제가 시작되면 <strong>영어 발음</strong>이 자동으로 재생됩니다.<br/>
-    • <strong>10초</strong> 안에 <strong>영어 스펠링</strong>과 <strong>한글 뜻</strong>을 모두 입력해야 득점합니다.<br/>
+    • <strong>15초</strong> 안에 <strong>영어 스펠링</strong>과 <strong>한글 뜻</strong>을 모두 입력해야 득점합니다.<br/>
     • Enter 키를 누르면 다음 입력칸 또는 다음 문제로 빠르게 이동합니다.
   </div>
   <button class="btn" onclick="startQuiz()">▶️ 테스트 시작하기 (소리 켜짐)</button>
@@ -369,7 +369,7 @@ html_code = f"""
       문제 <span id="q-num">1</span> / <span id="q-total">0</span>
       <span id="q-meta" style="margin-left:8px; color:#6b7280; font-weight:600;"></span>
     </div>
-    <div id="timer-text" class="timer-box">⏱️ 10.0초</div>
+    <div id="timer-text" class="timer-box">⏱️ 15.0초</div>
   </div>
 
   <div class="progress-wrap">
@@ -424,7 +424,94 @@ html_code = f"""
 
 <script>
   const QUESTIONS = {quiz_json};
-  const TIME_LIMIT = 10.0;
+  const TIME_LIMIT = 15.0;
+
+  // 비슷한 의미(유의어) 그룹: 같은 배열 안의 표현은 서로 유사 의미로 인정
+  const SYNONYM_GROUPS = [
+    ["공유하다", "나누다", "함께쓰다"],
+    ["소셜미디어", "sns", "에스엔에스", "사회관계망서비스"],
+    ["댓글", "논평", "의견", "코멘트"],
+    ["대답하다", "회신하다", "답장하다", "응답하다", "답하다"],
+    ["인것같다", "처럼들리다", "들리다", "같다"],
+    ["응원하다", "기운이나게하다", "격려하다", "힘을내다", "기운을북돋다"],
+    ["이상한", "낯선", "기이한"],
+    ["우울하다", "우울한", "슬프다", "기분이우울하다"],
+    ["우선", "맨먼저", "먼저", "첫째로", "첫번째로"],
+    ["다음번에", "다음에", "다음기회에"],
+    ["이모지", "이모티콘"],
+    ["화난", "속상한", "화나다", "속상하다", "짜증난"],
+    ["가끔", "때때로", "종종"],
+    ["스트레스가많은", "스트레스를주는", "스트레스받는", "힘든"],
+    ["에대해이야기하다", "이야기하다", "말하다", "대해말하다"],
+    ["요즘에는", "요즘", "최근에", "근래에"],
+    ["디지털방식의", "디지털의", "디지털"],
+    ["에직면하다", "직면하다", "마주하다", "맞서다"],
+    ["충분한", "충분히", "넉넉한"],
+    ["메시지", "문자", "문자메시지"],
+    ["의도중에", "도중에", "중간에", "하는중에", "한가운데"],
+    ["보다", "지켜보다", "시청하다"],
+    ["안좋은", "불만족스러운", "불행한", "기분안좋은", "만족스럽지못한"],
+    ["정직하게", "솔직하게", "솔직히", "정직히"],
+    ["문자를보내다", "문자보내다", "문자하다", "메시지를보내다"],
+    ["와잘지내다", "잘지내다", "어울리다", "사이좋게지내다"],
+    ["도", "조차", "심지어"],
+    ["서두르다", "급히하다", "서둘러하다"],
+    ["어쩌면", "아마도", "아마", "혹시"],
+    ["덜", "더적게", "적게"],
+    ["맛있는", "맛있다", "맛좋은"],
+    ["서로", "상호간에"],
+    ["쓰레기", "낭비", "낭비하다", "버리다"],
+    ["점", "반점", "작은점", "얼룩"],
+    ["상관하다", "관심을가지다", "신경쓰다", "돌보다"],
+    ["쓸모없는", "소용없는", "무용지물의", "쓸데없는"],
+    ["무료의", "공짜의", "무료", "공짜"],
+    ["에대해신경쓰다", "신경쓰다", "관심을가지다", "관심을갖다", "걱정하다"],
+    ["맛이없는", "아무런맛이없는", "무미건조한", "싱거운"],
+    ["신선한", "싱싱한", "새로운"],
+    ["a와b중에서", "a와b사이에", "둘중에서", "사이에"],
+    ["자신의", "자기자신의", "소유하다"],
+    ["한냄새가나다", "냄새가나다", "냄새맡다"],
+    ["모양", "형태", "외형"],
+    ["껍질", "피부", "표면"],
+    ["을선택하다", "선택하다", "고르다", "정하다"],
+    ["기쁜", "반가운", "기쁘다", "반갑다", "즐거운"],
+    ["구부러진", "휘어진", "굽은", "구부러지다", "휘어지다"],
+    ["때문에", "왜냐하면", "덕분에"],
+    ["건강한", "건강에좋은", "튼튼한"],
+    ["돌", "돌멩이", "바위"],
+    ["곧은", "똑바른", "일직선의", "반듯한", "펴진"],
+    ["틀린", "잘못된", "틀리다", "잘못되다"],
+    ["환영하다", "맞이하다", "반갑게맞다"],
+    ["바라다", "희망하다", "원하다", "기대하다"],
+    ["땅", "지면", "바닥", "흙"],
+    ["믿다", "여기다", "생각하다"],
+    ["종류", "유형", "형태", "양식"],
+    ["특이한", "드문", "독특한", "색다른", "평범하지않은"],
+    ["줄이다", "감소시키다", "낮추다", "축소하다"],
+    ["하게보이다", "보이다", "처럼보이다"],
+    ["해로운", "나쁜", "유해한", "해롭다"],
+    ["달콤한", "단", "달다", "달콤하다"],
+    ["가져오다", "데려오다", "갖고오다"],
+    ["기막히게좋은", "환상적인", "멋진", "훌륭한", "굉장한"],
+    ["다른", "서로다른", "차이가나는"],
+    ["목마른", "목마르다", "갈증나는"],
+    ["에게인사하다", "인사하다", "환영하다", "맞이하다"],
+    ["감자칩", "칩", "포테이토칩"],
+    ["수업", "학급", "반"],
+    ["우스운", "웃기는", "재미있는", "웃긴"],
+    ["단지", "그저", "오직", "다만"],
+    ["처럼", "와같은", "같은", "좋아하다"],
+    ["둥근", "동그란", "원형의"],
+    ["크기", "사이즈"],
+    ["훌륭한", "멋진", "근사한", "놀라운"],
+    ["고르다", "선택하다", "택하다"],
+    ["키우다", "기르다", "재배하다", "자라다"],
+    ["한맛이나다", "맛이나다", "맛보다", "맛"],
+    ["노력하다", "애를쓰다", "애쓰다", "시도하다", "해보다"],
+    ["야채", "채소"],
+    ["피하다", "회피하다", "막다"],
+    ["외모가특이한", "우스꽝스럽게생긴", "이상하게생긴", "특이하게생긴", "웃기게생긴"]
+  ];
 
   let currentIndex = 0;
   let timerInterval = null;
@@ -554,7 +641,7 @@ html_code = f"""
     const pct = (remain / TIME_LIMIT) * 100;
     bar.style.width = pct + "%";
 
-    if (remain <= 3.0) {{
+    if (remain <= 4.0) {{
       timerText.classList.add("timer-danger");
       bar.style.backgroundColor = "#dc2626";
     }} else {{
@@ -567,20 +654,75 @@ html_code = f"""
     return s.toLowerCase().replace(/[^a-z0-9]/g, "");
   }}
 
+  function normalizeKorean(text) {{
+    return text
+      .toLowerCase()
+      .replace(/\(.*?\)/g, "")
+      .replace(/[~·.,;!?'"\s]/g, "")
+      .replace(/^(을|를|에|에게|와|과|의|한|하게)/, "");
+  }}
+
+  // 한국어 용언 어간 추출 (예: 공유하다 -> 공유, 맛있는 -> 맛있, 우울해 -> 우울)
+  function getKoreanStem(word) {{
+    let w = normalizeKorean(word);
+    w = w.replace(/(하다|되다|시키다|스럽다|스러운|한|하는|된|되는|인|있는|없는|다|해|함|됨)$/, "");
+    return w;
+  }}
+
+  function expandSynonyms(cleanTerm) {{
+    const expanded = new Set([cleanTerm]);
+    const stem = getKoreanStem(cleanTerm);
+    if (stem.length >= 2) expanded.add(stem);
+
+    for (const group of SYNONYM_GROUPS) {{
+      const normGroup = group.map(g => normalizeKorean(g));
+      const stemGroup = group.map(g => getKoreanStem(g)).filter(s => s.length >= 2);
+      if (
+        normGroup.includes(cleanTerm) ||
+        (stem.length >= 2 && stemGroup.includes(stem))
+      ) {{
+        normGroup.forEach(item => expanded.add(item));
+        stemGroup.forEach(item => expanded.add(item));
+      }}
+    }}
+    return Array.from(expanded);
+  }}
+
   function checkMeaning(userInput, targetMeaning) {{
-    const cleanUser = userInput.replace(/\\s+/g, "").replace(/[~·.,;()]/g, "");
-    if (!cleanUser) return false;
+    // 학생이 쉼표나 슬래시로 여러 뜻을 적었을 경우도 각각 분리하여 검사
+    const userParts = userInput
+      .split(/[,;/]/)
+      .map(p => normalizeKorean(p))
+      .filter(Boolean);
 
-    const strippedTarget = targetMeaning.replace(/\\(.*?\\)/g, "");
-    const candidates = strippedTarget.split(/[,;/]/).map(part =>
-      part.replace(/[~·.\\s]/g, "").trim()
-    ).filter(Boolean);
+    if (userParts.length === 0) return false;
 
-    for (const cand of candidates) {{
-      if (cleanUser === cand) return true;
-      const core = cand.replace(/^(을|를|에|와|과|의|한)/, "");
-      if (core.length >= 2 && (cleanUser.includes(core) || (core.includes(cleanUser) && cleanUser.length >= 2))) {{
-        return true;
+    const strippedTarget = targetMeaning.replace(/\(.*?\)/g, "");
+    const targetParts = strippedTarget
+      .split(/[,;/]/)
+      .map(p => normalizeKorean(p))
+      .filter(Boolean);
+
+    const allowedSet = new Set();
+    for (const tp of targetParts) {{
+      expandSynonyms(tp).forEach(v => allowedSet.add(v));
+    }}
+    const allowedList = Array.from(allowedSet).filter(Boolean);
+
+    for (const up of userParts) {{
+      const userVariants = expandSynonyms(up);
+      for (const uv of userVariants) {{
+        if (!uv) continue;
+        if (allowedList.includes(uv)) return true;
+
+        // 2글자 이상 핵심 어근이 포함되는 경우 유사 의미로 인정
+        for (const av of allowedList) {{
+          if (uv.length >= 2 && av.length >= 2) {{
+            if (uv.includes(av) || av.includes(uv)) {{
+              return true;
+            }}
+          }}
+        }}
       }}
     }}
     return false;
