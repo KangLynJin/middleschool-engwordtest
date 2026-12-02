@@ -187,6 +187,12 @@ html_code = f"""
   * {{
     box-sizing: border-box;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+    -webkit-user-select: none;
+    user-select: none;
+  }}
+  input, textarea {{
+    -webkit-user-select: text;
+    user-select: text;
   }}
   body {{
     margin: 0;
@@ -214,6 +220,11 @@ html_code = f"""
     border-radius: 999px;
     margin-bottom: 10px;
   }}
+  .badge-strict {{
+    background: #fef2f2;
+    color: #b91c1c;
+    margin-left: 6px;
+  }}
   .title {{
     font-size: 22px;
     font-weight: 800;
@@ -223,7 +234,7 @@ html_code = f"""
   .desc {{
     font-size: 14px;
     color: #4b5563;
-    line-height: 1.6;
+    line-height: 1.65;
     margin-bottom: 20px;
   }}
   .btn {{
@@ -275,7 +286,7 @@ html_code = f"""
     background: #e5e7eb;
     border-radius: 999px;
     overflow: hidden;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }}
   .progress-bar {{
     height: 100%;
@@ -318,6 +329,17 @@ html_code = f"""
     color: #2563eb;
     margin: 8px 0;
   }}
+  .violation-banner {{
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    text-align: center;
+  }}
   table {{
     width: 100%;
     border-collapse: collapse;
@@ -353,12 +375,13 @@ html_code = f"""
 
 <div id="start-screen" class="card center">
   <div class="badge">6과 · 7과 · 8과 통합 출제 | 제한시간 15초</div>
+  <div class="badge badge-strict">🚨 엄격 모드 적용</div>
   <div class="title">발음을 듣고 스펠링과 뜻을 입력하세요</div>
   <div class="desc">
     • 총 <strong id="q-count">0</strong>문항 / 난이도별 배점(1~3점) 합계 <strong>100점</strong> 자동 구성<br/>
     • 문제가 시작되면 <strong>영어 발음</strong>이 자동으로 재생됩니다.<br/>
     • <strong>15초</strong> 안에 <strong>영어 스펠링</strong>과 <strong>한글 뜻</strong>을 모두 입력해야 득점합니다.<br/>
-    • Enter 키를 누르면 다음 입력칸 또는 다음 문제로 빠르게 이동합니다.
+    • <strong>엄격 모드 안내:</strong> 시험 중 다른 앱·화면 전환이나 전체화면 해제가 감지되면 <strong>해당 문제는 즉시 0점 처리</strong>되고 다음 문제로 넘어갑니다. 붙여넣기(Paste)는 차단됩니다.
   </div>
   <button class="btn" onclick="startQuiz()">▶️ 테스트 시작하기 (소리 켜짐)</button>
 </div>
@@ -400,7 +423,8 @@ html_code = f"""
   <div class="center">
     <div class="badge">채점 완료</div>
     <div class="score-big"><span id="final-score">0</span>점 <span style="font-size:20px; color:#6b7280;">/ 100점</span></div>
-    <div id="summary-text" class="desc" style="margin-bottom:12px;"></div>
+    <div id="summary-text" class="desc" style="margin-bottom:10px;"></div>
+    <div id="violation-summary" class="violation-banner"></div>
     <div style="display:flex; gap:8px; justify-content:center; margin-bottom:16px;">
       <button type="button" class="btn-sub" onclick="filterWrong(false)">전체 결과 보기</button>
       <button type="button" class="btn-sub" onclick="filterWrong(true)">틀린 문제만 보기</button>
@@ -414,7 +438,7 @@ html_code = f"""
           <th style="width:55px;">배점</th>
           <th>정답 (단어 / 뜻)</th>
           <th>내 답안</th>
-          <th style="width:55px;">결과</th>
+          <th style="width:65px;">결과</th>
         </tr>
       </thead>
       <tbody id="result-tbody"></tbody>
@@ -426,7 +450,6 @@ html_code = f"""
   const QUESTIONS = {quiz_json};
   const TIME_LIMIT = 15.0;
 
-  // 비슷한 의미(유의어) 그룹: 같은 배열 안의 표현은 서로 유사 의미로 인정
   const SYNONYM_GROUPS = [
     ["공유하다", "나누다", "함께쓰다"],
     ["소셜미디어", "sns", "에스엔에스", "사회관계망서비스"],
@@ -516,8 +539,11 @@ html_code = f"""
   let currentIndex = 0;
   let timerInterval = null;
   let startTime = 0;
+  let questionLoadedAt = 0;
   let results = [];
   let isTransitioning = false;
+  let isQuizActive = false;
+  let violationCount = 0;
   let availableVoices = [];
 
   document.getElementById("q-count").innerText = QUESTIONS.length;
@@ -590,6 +616,13 @@ html_code = f"""
     }}
   }}
 
+  function enterFullscreenSafely() {{
+    const root = document.documentElement;
+    if (root.requestFullscreen && !document.fullscreenElement) {{
+      root.requestFullscreen().catch(() => {{}});
+    }}
+  }}
+
   function startQuiz() {{
     if ("speechSynthesis" in window) {{
       loadVoices();
@@ -598,10 +631,13 @@ html_code = f"""
       warmup.volume = 0.01;
       window.speechSynthesis.speak(warmup);
     }}
+    enterFullscreenSafely();
     document.getElementById("start-screen").style.display = "none";
     document.getElementById("quiz-screen").style.display = "block";
     currentIndex = 0;
     results = [];
+    violationCount = 0;
+    isQuizActive = true;
     loadQuestion();
   }}
 
@@ -619,7 +655,9 @@ html_code = f"""
 
     speakWord(q.word);
 
-    startTime = performance.now();
+    const now = performance.now();
+    startTime = now;
+    questionLoadedAt = now;
     clearInterval(timerInterval);
     updateTimerUI(TIME_LIMIT);
 
@@ -629,7 +667,7 @@ html_code = f"""
       updateTimerUI(remain);
       if (remain <= 0) {{
         clearInterval(timerInterval);
-        submitCurrent(true);
+        submitCurrent({{ isTimeout: true, isViolation: false }});
       }}
     }}, 50);
   }}
@@ -662,7 +700,6 @@ html_code = f"""
       .replace(/^(을|를|에|에게|와|과|의|한|하게)/, "");
   }}
 
-  // 한국어 용언 어간 추출 (예: 공유하다 -> 공유, 맛있는 -> 맛있, 우울해 -> 우울)
   function getKoreanStem(word) {{
     let w = normalizeKorean(word);
     w = w.replace(/(하다|되다|시키다|스럽다|스러운|한|하는|된|되는|인|있는|없는|다|해|함|됨)$/, "");
@@ -689,7 +726,6 @@ html_code = f"""
   }}
 
   function checkMeaning(userInput, targetMeaning) {{
-    // 학생이 쉼표나 슬래시로 여러 뜻을 적었을 경우도 각각 분리하여 검사
     const userParts = userInput
       .split(/[,;/]/)
       .map(p => normalizeKorean(p))
@@ -715,7 +751,6 @@ html_code = f"""
         if (!uv) continue;
         if (allowedList.includes(uv)) return true;
 
-        // 2글자 이상 핵심 어근이 포함되는 경우 유사 의미로 인정
         for (const av of allowedList) {{
           if (uv.length >= 2 && av.length >= 2) {{
             if (uv.includes(av) || av.includes(uv)) {{
@@ -728,18 +763,22 @@ html_code = f"""
     return false;
   }}
 
-  function submitCurrent(isTimeout) {{
-    if (isTransitioning) return;
+  function submitCurrent({{ isTimeout = false, isViolation = false }}) {{
+    if (!isQuizActive || isTransitioning) return;
     isTransitioning = true;
     clearInterval(timerInterval);
+
+    if (isViolation) {{
+      violationCount += 1;
+    }}
 
     const q = QUESTIONS[currentIndex];
     const userSpell = document.getElementById("ans-spell").value.trim();
     const userMeaning = document.getElementById("ans-meaning").value.trim();
 
-    const spellOk = normalizeSpell(userSpell) === normalizeSpell(q.word);
-    const meaningOk = checkMeaning(userMeaning, q.meaning);
-    const isCorrect = spellOk && meaningOk;
+    const spellOk = !isViolation && (normalizeSpell(userSpell) === normalizeSpell(q.word));
+    const meaningOk = !isViolation && checkMeaning(userMeaning, q.meaning);
+    const isCorrect = !isViolation && spellOk && meaningOk;
 
     results.push({{
       index: currentIndex + 1,
@@ -747,12 +786,13 @@ html_code = f"""
       word: q.word,
       meaning: q.meaning,
       score: q.score,
-      userSpell: userSpell || "(미입력)",
-      userMeaning: userMeaning || "(미입력)",
+      userSpell: isViolation ? "(화면 이탈 무효)" : (userSpell || "(미입력)"),
+      userMeaning: isViolation ? "(화면 이탈 무효)" : (userMeaning || "(미입력)"),
       spellOk,
       meaningOk,
       isCorrect,
-      isTimeout
+      isTimeout,
+      isViolation
     }});
 
     currentIndex++;
@@ -763,8 +803,42 @@ html_code = f"""
     }}
   }}
 
+  function handleStrictViolation() {{
+    if (!isQuizActive || isTransitioning) return;
+    // 문항 전환 직후 400ms 이내 이벤트는 오작동 방지를 위해 무시
+    if (performance.now() - questionLoadedAt < 400) return;
+    submitCurrent({{ isTimeout: false, isViolation: true }});
+  }}
+
+  document.addEventListener("visibilitychange", () => {{
+    if (document.hidden) {{
+      handleStrictViolation();
+    }}
+  }});
+
+  window.addEventListener("blur", () => {{
+    handleStrictViolation();
+  }});
+
+  document.addEventListener("fullscreenchange", () => {{
+    if (!document.fullscreenElement && isQuizActive && !isTransitioning) {{
+      handleStrictViolation();
+    }}
+  }});
+
+  // 붙여넣기 및 컨텍스트 메뉴 차단
+  ["ans-spell", "ans-meaning"].forEach(id => {{
+    const el = document.getElementById(id);
+    el.addEventListener("paste", e => e.preventDefault());
+    el.addEventListener("contextmenu", e => e.preventDefault());
+  }});
+
   function showResults() {{
+    isQuizActive = false;
     window.speechSynthesis.cancel();
+    if (document.fullscreenElement && document.exitFullscreen) {{
+      document.exitFullscreen().catch(() => {{}});
+    }}
     document.getElementById("quiz-screen").style.display = "none";
     document.getElementById("result-screen").style.display = "block";
 
@@ -774,6 +848,21 @@ html_code = f"""
     document.getElementById("final-score").innerText = totalScore;
     document.getElementById("summary-text").innerText =
       `총 ${{results.length}}문항 중 ${{correctCount}}문항 정답 (스펠링·뜻 모두 정답 시 배점 인정)`;
+
+    const banner = document.getElementById("violation-summary");
+    if (violationCount > 0) {{
+      banner.style.display = "block";
+      banner.style.background = "#fef2f2";
+      banner.style.borderColor = "#fecaca";
+      banner.style.color = "#991b1b";
+      banner.innerText = `⚠️ 화면 이탈 감지 횟수: ${{violationCount}}회 (이탈된 문항은 0점 처리됨)`;
+    }} else {{
+      banner.style.display = "block";
+      banner.style.background = "#f0fdf4";
+      banner.style.borderColor = "#bbf7d0";
+      banner.style.color = "#166534";
+      banner.innerText = `✅ 화면 이탈 감지 횟수: 0회 (정상 응시)`;
+    }}
 
     renderTable(results);
   }}
@@ -785,6 +874,11 @@ html_code = f"""
       const tr = document.createElement("tr");
       const spellMark = r.spellOk ? "✅" : "❌";
       const meanMark = r.meaningOk ? "✅" : "❌";
+      let statusLabel = "오답";
+      if (r.isCorrect) statusLabel = `+${{r.score}}점`;
+      else if (r.isViolation) statusLabel = "화면이탈(0점)";
+      else if (r.isTimeout) statusLabel = "시간초과";
+
       tr.innerHTML = `
         <td>${{r.index}}</td>
         <td>${{r.score}}점</td>
@@ -797,7 +891,7 @@ html_code = f"""
           ${{meanMark}} ${{r.userMeaning}}
         </td>
         <td class="${{r.isCorrect ? 'ok' : 'no'}}">
-          ${{r.isCorrect ? '+' + r.score + '점' : (r.isTimeout ? '시간초과' : '오답')}}
+          ${{statusLabel}}
         </td>
       `;
       tbody.appendChild(tr);
@@ -822,7 +916,7 @@ html_code = f"""
   document.getElementById("ans-meaning").addEventListener("keydown", function(e) {{
     if (e.key === "Enter") {{
       e.preventDefault();
-      submitCurrent(false);
+      submitCurrent({{ isTimeout: false, isViolation: false }});
     }}
   }});
 </script>
@@ -830,4 +924,4 @@ html_code = f"""
 </html>
 """
 
-components.html(html_code, height=780, scrolling=True)
+components.html(html_code, height=800, scrolling=True)
