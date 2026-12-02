@@ -323,6 +323,13 @@ html_code = f"""
   .input-group input:focus {{
     border-color: #2563eb;
   }}
+  .warn-inline {{
+    color: #dc2626;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 5px;
+    min-height: 16px;
+  }}
   .score-big {{
     font-size: 42px;
     font-weight: 900;
@@ -381,7 +388,7 @@ html_code = f"""
     • 총 <strong id="q-count">0</strong>문항 / 난이도별 배점(1~3점) 합계 <strong>100점</strong> 자동 구성<br/>
     • 문제가 시작되면 <strong>영어 발음</strong>이 자동으로 재생됩니다.<br/>
     • <strong>15초</strong> 안에 <strong>영어 스펠링</strong>과 <strong>한글 뜻</strong>을 모두 입력해야 득점합니다.<br/>
-    • <strong>엄격 모드 안내:</strong> 시험 중 다른 앱·화면 전환이나 전체화면 해제가 감지되면 <strong>해당 문제는 즉시 0점 처리</strong>되고 다음 문제로 넘어갑니다. 붙여넣기(Paste)는 차단됩니다.
+    • <strong>엄격 모드 안내:</strong> 화면 이탈 시 해당 문항 <strong>0점 처리</strong>, 붙여넣기 차단, 스펠링 일괄 입력 감지 시 차단됩니다.
   </div>
   <button class="btn" onclick="startQuiz()">▶️ 테스트 시작하기 (소리 켜짐)</button>
 </div>
@@ -406,7 +413,8 @@ html_code = f"""
 
   <div class="input-group">
     <label for="ans-spell">1. 영어 스펠링</label>
-    <input type="text" id="ans-spell" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="들리는 영어 단어/숙어를 입력하세요" />
+    <input type="text" id="ans-spell" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="들리는 영어 단어/숙어를 직접 타이핑하세요" />
+    <div id="spell-warn" class="warn-inline"></div>
   </div>
 
   <div class="input-group">
@@ -415,7 +423,7 @@ html_code = f"""
   </div>
 
   <div style="text-align:right; margin-top:16px;">
-    <button type="button" class="btn" style="padding:10px 20px; font-size:15px;" onclick="submitCurrent(false)">제출 및 다음 문제 →</button>
+    <button type="button" class="btn" style="padding:10px 20px; font-size:15px;" onclick="submitCurrent({{ isTimeout: false, isViolation: false }})">제출 및 다음 문제 →</button>
   </div>
 </div>
 
@@ -438,7 +446,7 @@ html_code = f"""
           <th style="width:55px;">배점</th>
           <th>정답 (단어 / 뜻)</th>
           <th>내 답안</th>
-          <th style="width:65px;">결과</th>
+          <th style="width:70px;">결과</th>
         </tr>
       </thead>
       <tbody id="result-tbody"></tbody>
@@ -449,6 +457,10 @@ html_code = f"""
 <script>
   const QUESTIONS = {quiz_json};
   const TIME_LIMIT = 15.0;
+
+  // 스펠링 일괄 입력(번역/치환) 의심 판정 기준
+  const BULK_PASTE_MAX_MS = 90;
+  const BULK_MIN_CHARS = 3;
 
   const SYNONYM_GROUPS = [
     ["공유하다", "나누다", "함께쓰다"],
@@ -544,6 +556,10 @@ html_code = f"""
   let isTransitioning = false;
   let isQuizActive = false;
   let violationCount = 0;
+  let bulkFlagCountThisQuestion = 0;
+  let totalBulkFlagCount = 0;
+  let lastSpellLen = 0;
+  let lastSpellInputAt = 0;
   let availableVoices = [];
 
   document.getElementById("q-count").innerText = QUESTIONS.length;
@@ -637,15 +653,21 @@ html_code = f"""
     currentIndex = 0;
     results = [];
     violationCount = 0;
+    totalBulkFlagCount = 0;
     isQuizActive = true;
     loadQuestion();
   }}
 
   function loadQuestion() {{
     isTransitioning = false;
+    bulkFlagCountThisQuestion = 0;
+    lastSpellLen = 0;
+    lastSpellInputAt = 0;
+
     const q = QUESTIONS[currentIndex];
     document.getElementById("q-num").innerText = currentIndex + 1;
     document.getElementById("q-meta").innerText = `(${{q.lesson}} · ${{q.score}}점)`;
+    document.getElementById("spell-warn").innerText = "";
 
     const spellInput = document.getElementById("ans-spell");
     const meaningInput = document.getElementById("ans-meaning");
@@ -671,6 +693,37 @@ html_code = f"""
       }}
     }}, 50);
   }}
+
+  // 스펠링 입력칸에서 한 번에 여러 글자가 치환/유입되는 현상 감지
+  const spellInputEl = document.getElementById("ans-spell");
+  spellInputEl.addEventListener("input", function(e) {{
+    const now = performance.now();
+    const curLen = this.value.length;
+    const deltaLen = curLen - lastSpellLen;
+    const elapsedSinceLast = lastSpellInputAt > 0 ? (now - lastSpellInputAt) : Infinity;
+
+    const isReplacementType =
+      e.inputType === "insertReplacementText" ||
+      e.inputType === "insertFromPaste" ||
+      e.inputType === "insertFromDrop";
+
+    const isBurstInsert =
+      deltaLen >= BULK_MIN_CHARS && elapsedSinceLast <= BULK_PASTE_MAX_MS;
+
+    if (isReplacementType || isBurstInsert) {{
+      this.value = "";
+      lastSpellLen = 0;
+      lastSpellInputAt = now;
+      bulkFlagCountThisQuestion += 1;
+      totalBulkFlagCount += 1;
+      document.getElementById("spell-warn").innerText =
+        "⚠️ 한 번에 입력/치환된 스펠링이 차단되었습니다. 한 글자씩 직접 타이핑해 주세요.";
+      return;
+    }}
+
+    lastSpellLen = curLen;
+    lastSpellInputAt = now;
+  }});
 
   function updateTimerUI(remain) {{
     const timerText = document.getElementById("timer-text");
@@ -792,7 +845,8 @@ html_code = f"""
       meaningOk,
       isCorrect,
       isTimeout,
-      isViolation
+      isViolation,
+      bulkFlagged: bulkFlagCountThisQuestion > 0
     }});
 
     currentIndex++;
@@ -805,7 +859,6 @@ html_code = f"""
 
   function handleStrictViolation() {{
     if (!isQuizActive || isTransitioning) return;
-    // 문항 전환 직후 400ms 이내 이벤트는 오작동 방지를 위해 무시
     if (performance.now() - questionLoadedAt < 400) return;
     submitCurrent({{ isTimeout: false, isViolation: true }});
   }}
@@ -826,7 +879,6 @@ html_code = f"""
     }}
   }});
 
-  // 붙여넣기 및 컨텍스트 메뉴 차단
   ["ans-spell", "ans-meaning"].forEach(id => {{
     const el = document.getElementById(id);
     el.addEventListener("paste", e => e.preventDefault());
@@ -850,18 +902,18 @@ html_code = f"""
       `총 ${{results.length}}문항 중 ${{correctCount}}문항 정답 (스펠링·뜻 모두 정답 시 배점 인정)`;
 
     const banner = document.getElementById("violation-summary");
-    if (violationCount > 0) {{
-      banner.style.display = "block";
+    banner.style.display = "block";
+    if (violationCount > 0 || totalBulkFlagCount > 0) {{
       banner.style.background = "#fef2f2";
       banner.style.borderColor = "#fecaca";
       banner.style.color = "#991b1b";
-      banner.innerText = `⚠️ 화면 이탈 감지 횟수: ${{violationCount}}회 (이탈된 문항은 0점 처리됨)`;
+      banner.innerText =
+        `⚠️ 화면 이탈 ${{violationCount}}회 / 스펠링 일괄입력 차단 ${{totalBulkFlagCount}}회`;
     }} else {{
-      banner.style.display = "block";
       banner.style.background = "#f0fdf4";
       banner.style.borderColor = "#bbf7d0";
       banner.style.color = "#166534";
-      banner.innerText = `✅ 화면 이탈 감지 횟수: 0회 (정상 응시)`;
+      banner.innerText = `✅ 화면 이탈 0회 · 일괄입력 차단 0회 (정상 응시)`;
     }}
 
     renderTable(results);
@@ -874,6 +926,7 @@ html_code = f"""
       const tr = document.createElement("tr");
       const spellMark = r.spellOk ? "✅" : "❌";
       const meanMark = r.meaningOk ? "✅" : "❌";
+      const bulkTag = r.bulkFlagged ? `<br/><span style="color:#b91c1c; font-size:11px;">(일괄입력 감지됨)</span>` : "";
       let statusLabel = "오답";
       if (r.isCorrect) statusLabel = `+${{r.score}}점`;
       else if (r.isViolation) statusLabel = "화면이탈(0점)";
@@ -887,7 +940,7 @@ html_code = f"""
           <span style="color:#374151;">${{r.meaning}}</span>
         </td>
         <td>
-          ${{spellMark}} ${{r.userSpell}}<br/>
+          ${{spellMark}} ${{r.userSpell}}${{bulkTag}}<br/>
           ${{meanMark}} ${{r.userMeaning}}
         </td>
         <td class="${{r.isCorrect ? 'ok' : 'no'}}">
@@ -924,4 +977,4 @@ html_code = f"""
 </html>
 """
 
-components.html(html_code, height=800, scrolling=True)
+components.html(html_code, height=820, scrolling=True)
