@@ -159,9 +159,9 @@ st.markdown(
     """
     <style>
     .block-container {
-        padding-top: 1.2rem;
-        padding-bottom: 2rem;
-        max-width: 720px;
+        padding-top: 1rem;
+        padding-bottom: 1.5rem;
+        max-width: 680px;
     }
     </style>
     """,
@@ -183,6 +183,7 @@ html_code = f"""
 <html lang="ko">
 <head>
 <meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <style>
   * {{
     box-sizing: border-box;
@@ -190,10 +191,11 @@ html_code = f"""
     -webkit-user-select: none;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
   }}
   body {{
     margin: 0;
-    padding: 4px;
+    padding: 2px;
     background: transparent;
     color: #1f2937;
   }}
@@ -201,7 +203,7 @@ html_code = f"""
     background: #ffffff;
     border: 1px solid #e5e7eb;
     border-radius: 16px;
-    padding: 20px;
+    padding: 16px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.05);
   }}
   .center {{
@@ -239,7 +241,7 @@ html_code = f"""
     color: #ffffff;
     border: none;
     border-radius: 10px;
-    padding: 12px 22px;
+    padding: 12px 20px;
     font-size: 15px;
     font-weight: 700;
     cursor: pointer;
@@ -252,7 +254,7 @@ html_code = f"""
     color: #1f2937;
     border: 1px solid #d1d5db;
     border-radius: 8px;
-    padding: 7px 13px;
+    padding: 7px 12px;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
@@ -264,7 +266,7 @@ html_code = f"""
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     font-size: 14px;
     font-weight: 700;
   }}
@@ -278,11 +280,11 @@ html_code = f"""
   }}
   .progress-wrap {{
     width: 100%;
-    height: 9px;
+    height: 8px;
     background: #e5e7eb;
     border-radius: 999px;
     overflow: hidden;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }}
   .progress-bar {{
     height: 100%;
@@ -294,15 +296,15 @@ html_code = f"""
     background: #f8fafc;
     border: 1px dashed #cbd5e1;
     border-radius: 12px;
-    padding: 12px;
+    padding: 10px;
     text-align: center;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }}
   .answer-box {{
     border: 2px solid #d1d5db;
     border-radius: 12px;
-    padding: 10px 12px;
-    margin-bottom: 12px;
+    padding: 9px 12px;
+    margin-bottom: 10px;
     background: #fafafa;
     cursor: pointer;
     transition: border-color 0.15s, background 0.15s;
@@ -315,12 +317,12 @@ html_code = f"""
     font-size: 12px;
     font-weight: 700;
     color: #374151;
-    margin-bottom: 4px;
+    margin-bottom: 3px;
     display: flex;
     justify-content: space-between;
   }}
   .answer-display {{
-    min-height: 28px;
+    min-height: 26px;
     font-size: 17px;
     font-weight: 700;
     color: #111827;
@@ -329,57 +331,76 @@ html_code = f"""
   .placeholder-txt {{
     color: #9ca3af;
     font-weight: 500;
-    font-size: 14px;
+    font-size: 13px;
   }}
   .keypad-panel {{
-    background: #f1f5f9;
+    background: #e2e8f0;
     border: 1px solid #cbd5e1;
     border-radius: 14px;
-    padding: 10px;
+    padding: 8px 6px;
     margin-top: 8px;
   }}
   .keypad-title {{
     font-size: 12px;
     font-weight: 700;
     color: #334155;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
+    padding: 0 4px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 6px;
   }}
   .key-row {{
     display: flex;
-    gap: 5px;
-    margin-bottom: 6px;
+    gap: 4px;
+    margin-bottom: 5px;
     justify-content: center;
+  }}
+  .key-row:last-child {{
+    margin-bottom: 0;
   }}
   .key-btn {{
     flex: 1;
     min-width: 0;
-    height: 40px;
+    height: 44px;
     background: #ffffff;
     border: 1px solid #cbd5e1;
     border-radius: 8px;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 700;
     color: #111827;
     cursor: pointer;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    padding: 0;
   }}
   .key-btn:active {{
-    background: #dbeafe;
+    background: #bfdbfe;
     transform: translateY(1px);
   }}
+  .key-shift {{
+    flex: 1.45;
+    background: #cbd5e1;
+    font-size: 14px;
+    font-weight: 800;
+  }}
+  .key-shift.shift-on {{
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #1d4ed8;
+  }}
   .key-wide {{
-    flex: 1.7;
-    background: #e2e8f0;
+    flex: 1.6;
+    background: #cbd5e1;
     font-size: 12px;
+    font-weight: 700;
   }}
   .key-space {{
-    flex: 3.2;
+    flex: 3.4;
     background: #ffffff;
-    font-size: 12px;
-    color: #4b5563;
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
   }}
   .score-big {{
     font-size: 42px;
@@ -425,7 +446,27 @@ html_code = f"""
   .hint-small {{
     font-size: 12px;
     color: #6b7280;
-    margin-top: 5px;
+    margin-top: 4px;
+  }}
+
+  /* 작은 모바일 화면 최적화 */
+  @media (max-width: 480px) {{
+    .card {{
+      padding: 12px;
+      border-radius: 14px;
+    }}
+    .key-btn {{
+      height: 46px;
+      font-size: 15px;
+      border-radius: 7px;
+    }}
+    .key-row {{
+      gap: 3px;
+      margin-bottom: 4px;
+    }}
+    .answer-display {{
+      font-size: 16px;
+    }}
   }}
 </style>
 </head>
@@ -437,7 +478,7 @@ html_code = f"""
   <div class="title">발음을 듣고 스펠링과 뜻을 입력하세요</div>
   <div class="desc">
     • 총 <strong id="q-count">0</strong>문항 / 난이도별 배점(1~3점) 합계 <strong>100점</strong> 자동 구성<br/>
-    • 폰 기본 키보드 대신 <strong>자체 영어/한글 키보드</strong>만 사용해 번역·자동완성을 차단합니다.<br/>
+    • <strong>두벌식 한글 키보드</strong>와 <strong>영어 키보드</strong>를 화면에 맞춰 제공합니다.<br/>
     • <strong>15초</strong> 안에 <strong>영어 스펠링</strong>과 <strong>한글 뜻</strong>을 모두 입력해야 득점합니다.<br/>
     • 시험 중 화면 이탈 시 해당 문항은 <strong>0점 처리</strong>됩니다.
   </div>
@@ -448,7 +489,7 @@ html_code = f"""
   <div class="top-bar">
     <div>
       문제 <span id="q-num">1</span> / <span id="q-total">0</span>
-      <span id="q-meta" style="margin-left:8px; color:#6b7280; font-weight:600;"></span>
+      <span id="q-meta" style="margin-left:6px; color:#6b7280; font-weight:600;"></span>
     </div>
     <div id="timer-text" class="timer-box">⏱️ 15.0초</div>
   </div>
@@ -464,7 +505,7 @@ html_code = f"""
 
   <div id="box-spell" class="answer-box active" onclick="selectTarget('spell')">
     <div class="answer-label">
-      <span>1. 영어 스펠링 (자체 영문 키보드)</span>
+      <span>1. 영어 스펠링</span>
       <span style="color:#2563eb;">입력중</span>
     </div>
     <div id="disp-spell" class="answer-display"><span class="placeholder-txt">아래 영어 키보드로 입력하세요</span></div>
@@ -472,32 +513,32 @@ html_code = f"""
 
   <div id="box-meaning" class="answer-box" onclick="selectTarget('meaning')">
     <div class="answer-label">
-      <span>2. 한글 뜻 (자체 한글 키보드)</span>
-      <span id="tag-meaning" style="color:#6b7280;">터치해서 선택</span>
+      <span>2. 한글 뜻</span>
+      <span style="color:#6b7280;">터치해서 선택</span>
     </div>
-    <div id="disp-meaning" class="answer-display"><span class="placeholder-txt">아래 한글 키보드로 입력하세요</span></div>
+    <div id="disp-meaning" class="answer-display"><span class="placeholder-txt">아래 두벌식 한글 키보드로 입력하세요</span></div>
   </div>
 
   <!-- 자체 영어 키보드 -->
   <div id="panel-en" class="keypad-panel">
     <div class="keypad-title">
-      <span>🔤 자체 영어 키보드</span>
-      <button type="button" class="btn-sub" style="padding:4px 9px; font-size:11px;" onclick="selectTarget('meaning')">뜻 입력칸으로 이동 →</button>
+      <span>🔤 영어 키보드</span>
+      <button type="button" class="btn-sub" style="padding:4px 9px; font-size:11px;" onclick="selectTarget('meaning')">뜻 입력칸으로 →</button>
     </div>
     <div id="en-keys"></div>
   </div>
 
-  <!-- 자체 한글 키보드 -->
+  <!-- 자체 두벌식 한글 키보드 -->
   <div id="panel-ko" class="keypad-panel">
     <div class="keypad-title">
-      <span>🇰🇷 자체 한글 키보드</span>
-      <button type="button" class="btn-sub" style="padding:4px 9px; font-size:11px;" onclick="selectTarget('spell')">← 스펠링 입력칸으로 이동</button>
+      <span>🇰🇷 두벌식 한글 키보드</span>
+      <button type="button" class="btn-sub" style="padding:4px 9px; font-size:11px;" onclick="selectTarget('spell')">← 스펠링 입력칸으로</button>
     </div>
     <div id="ko-keys"></div>
   </div>
 
-  <div style="text-align:right; margin-top:12px;">
-    <button type="button" class="btn" style="padding:10px 20px; font-size:15px;" onclick="submitCurrent({{ isTimeout: false, isViolation: false }})">제출 및 다음 문제 →</button>
+  <div style="text-align:right; margin-top:10px;">
+    <button type="button" class="btn" style="padding:11px 20px; font-size:15px; width:100%;" onclick="submitCurrent({{ isTimeout: false, isViolation: false }})">제출 및 다음 문제 →</button>
   </div>
 </div>
 
@@ -618,10 +659,10 @@ html_code = f"""
     ["외모가특이한", "우스꽝스럽게생긴", "이상하게생긴", "특이하게생긴", "웃기게생긴"]
   ];
 
-  // 한글 조합 엔진 상태
+  // 한글 조합 엔진 (두벌식 지원)
   const CHOSUNG = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
   const JUNGSUNG = ["ㅏ","ㅐ","ㅑ","ㅒ","ㅓ","ㅔ","ㅕ","ㅖ","ㅗ","ㅘ","ㅙ","ㅚ","ㅛ","ㅜ","ㅝ","ㅞ","ㅟ","ㅠ","ㅡ","ㅢ","ㅣ"];
-  const JONGSUNG = ["","ㄱ","ㄲ","ㄳ","ㄴ","ㄵ","ㄶ","ㄷ","ㄹ","ㄺ","ㄻ","ㄼ","冷凍_PLACEHOLDER","ㄹㅌ","ㄹㅍ","ㅀ","ㅁ","ㅂ","ㅄ","ㅅ","ㅆ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"].map(x => x === "冷凍_PLACEHOLDER" ? "ㄽ" : x);
+  const JONGSUNG = ["","ㄱ","ㄲ","ㄳ","ㄴ","ㄵ","ㄶ","ㄷ","ㄹ","ㄺ","ㄻ","ㄼ","ㄽ","ㄾ","ㄿ","ㅀ","ㅁ","ㅂ","ㅄ","ㅅ","ㅆ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
 
   const DOUBLE_JUNG = {{
     "ㅗㅏ": "ㅘ", "ㅗㅐ": "ㅙ", "ㅗㅣ": "ㅚ",
@@ -630,8 +671,8 @@ html_code = f"""
   }};
   const DOUBLE_JONG = {{
     "ㄱㅅ": "ㄳ", "ㄴㅈ": "ㄵ", "ㄴㅎ": "ㄶ",
-    "ㄹㄱ": "ㄹㄱ", "ㄹㅁ": "ㄻ", "ㄹㅂ": "ㄼ",
-    "ㄹㅅ": "ㄽ", "ㄹㅌ": "ㄹㅌ", "ㄹㅍ": "ㄹㅍ",
+    "ㄹㄱ": "ㄺ", "ㄹㅁ": "ㄻ", "ㄹㅂ": "ㄼ",
+    "ㄹㅅ": "ㄽ", "ㄹㅌ": "ㄾ", "ㄹㅍ": "ㄹㅍ",
     "ㄹㅎ": "ㅀ", "ㅂㅅ": "ㅄ"
   }};
   const SPLIT_JONG = {{
@@ -643,7 +684,8 @@ html_code = f"""
 
   let spellText = "";
   let koCommitted = "";
-  let koComp = {{ cho: null, jung: null, jong: "" }}; // 현재 조합 중인 한 글자
+  let koComp = {{ cho: null, jung: null, jong: "" }};
+  let koShift = false;
   let activeField = "spell";
 
   let currentIndex = 0;
@@ -687,7 +729,7 @@ html_code = f"""
     if (fullKo) {{
       mnEl.textContent = fullKo;
     }} else {{
-      mnEl.innerHTML = '<span class="placeholder-txt">아래 한글 키보드로 입력하세요</span>';
+      mnEl.innerHTML = '<span class="placeholder-txt">아래 두벌식 한글 키보드로 입력하세요</span>';
     }}
   }}
 
@@ -743,12 +785,16 @@ html_code = f"""
     koComp = {{ cho: null, jung: null, jong: "" }};
   }}
 
+  function toggleKoShift() {{
+    koShift = !koShift;
+    buildKoKeyboard();
+  }}
+
   function pressKoJamo(jamo) {{
     selectTarget("meaning");
     const isVowel = JUNGSUNG.includes(jamo);
 
     if (!isVowel) {{
-      // 자음 입력
       if (!koComp.cho && !koComp.jung) {{
         koComp.cho = jamo;
       }} else if (koComp.cho && !koComp.jung) {{
@@ -771,7 +817,6 @@ html_code = f"""
         }}
       }}
     }} else {{
-      // 모음 입력
       if (!koComp.cho && !koComp.jung) {{
         flushKoComp();
         koCommitted += jamo;
@@ -786,7 +831,6 @@ html_code = f"""
           koCommitted += jamo;
         }}
       }} else if (koComp.cho && koComp.jung && koComp.jong) {{
-        // 받침이 초성으로 넘어가는 연음 처리
         const split = SPLIT_JONG[koComp.jong];
         if (split) {{
           koComp.jong = split[0];
@@ -804,6 +848,12 @@ html_code = f"""
           koCommitted += jamo;
         }}
       }}
+    }}
+
+    // 된소리/이중모음 1회 입력 후 쉬프트 자동 해제
+    if (koShift) {{
+      koShift = false;
+      buildKoKeyboard();
     }}
     renderDisplays();
   }}
@@ -834,10 +884,12 @@ html_code = f"""
     selectTarget("meaning");
     koCommitted = "";
     koComp = {{ cho: null, jung: null, jong: "" }};
+    koShift = false;
+    buildKoKeyboard();
     renderDisplays();
   }}
 
-  function buildKeyboards() {{
+  function buildEnKeyboard() {{
     const enRows = [
       ["q","w","e","r","t","y","u","i","o","p"],
       ["a","s","d","f","g","h","j","k","l"],
@@ -866,39 +918,82 @@ html_code = f"""
       <button type="button" class="key-btn key-wide" onclick="backspaceEn()">⌫ 지우기</button>
     `;
     enContainer.appendChild(enBottom);
-
-    const koRows = [
-      ["ㄱ","ㄴ","ㄷ","ㄹ","ㅁ","ㅂ","ㅅ","ㅇ","ㅈ","ㅊ"],
-      ["ㅋ","ㅌ","ㅍ","ㅎ","ㄲ","ㄸ","ㅃ","ㅆ","ㅉ"],
-      ["ㅏ","ㅐ","ㅑ","ㅒ","ㅓ","ㅔ","ㅕ","ㅖ","ㅗ","ㅜ","ㅡ","ㅣ"],
-      ["ㅘ","ㅙ","ㅚ","ㅝ","ㅞ","ㅟ","ㅢ"]
-    ];
-    const koContainer = document.getElementById("ko-keys");
-    koContainer.innerHTML = "";
-    koRows.forEach(row => {{
-      const div = document.createElement("div");
-      div.className = "key-row";
-      row.forEach(j => {{
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "key-btn";
-        btn.textContent = j;
-        btn.onclick = () => pressKoJamo(j);
-        div.appendChild(btn);
-      }});
-      koContainer.appendChild(div);
-    }});
-    const koBottom = document.createElement("div");
-    koBottom.className = "key-row";
-    koBottom.innerHTML = `
-      <button type="button" class="key-btn key-wide" onclick="clearKo()">전체삭제</button>
-      <button type="button" class="key-btn key-space" onclick="pressKoSpace()">띄어쓰기</button>
-      <button type="button" class="key-btn key-wide" onclick="backspaceKo()">⌫ 지우기</button>
-    `;
-    koContainer.appendChild(koBottom);
   }}
 
-  buildKeyboards();
+  function buildKoKeyboard() {{
+    // 실제 컴퓨터/스마트폰 두벌식 배열
+    const row1 = koShift
+      ? ["ㅃ","ㅉ","ㄸ","ㄲ","ㅆ","ㅛ","ㅕ","ㅑ","ㅒ","ㅖ"]
+      : ["ㅂ","ㅈ","ㄷ","ㄱ","ㅅ","ㅛ","ㅕ","ㅑ","ㅐ","ㅔ"];
+    const row2 = ["ㅁ","ㄴ","ㅇ","ㄹ","ㅎ","ㅗ","ㅓ","ㅏ","ㅣ"];
+    const row3 = koShift
+      ? ["ㅋ","ㅌ","ㅊ","ㅍ","ㅠ","ㅜ","ㅡ"]
+      : ["ㅋ","ㅌ","ㅊ","ㅍ","ㅠ","ㅜ","ㅡ"];
+
+    const koContainer = document.getElementById("ko-keys");
+    koContainer.innerHTML = "";
+
+    const d1 = document.createElement("div");
+    d1.className = "key-row";
+    row1.forEach(j => {{
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "key-btn";
+      btn.textContent = j;
+      btn.onclick = () => pressKoJamo(j);
+      d1.appendChild(btn);
+    }});
+    koContainer.appendChild(d1);
+
+    const d2 = document.createElement("div");
+    d2.className = "key-row";
+    row2.forEach(j => {{
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "key-btn";
+      btn.textContent = j;
+      btn.onclick = () => pressKoJamo(j);
+      d2.appendChild(btn);
+    }});
+    koContainer.appendChild(d2);
+
+    const d3 = document.createElement("div");
+    d3.className = "key-row";
+    const shiftBtn = document.createElement("button");
+    shiftBtn.type = "button";
+    shiftBtn.className = "key-btn key-shift" + (koShift ? " shift-on" : "");
+    shiftBtn.textContent = "⇧";
+    shiftBtn.onclick = toggleKoShift;
+    d3.appendChild(shiftBtn);
+
+    row3.forEach(j => {{
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "key-btn";
+      btn.textContent = j;
+      btn.onclick = () => pressKoJamo(j);
+      d3.appendChild(btn);
+    }});
+
+    const bkBtn = document.createElement("button");
+    bkBtn.type = "button";
+    bkBtn.className = "key-btn key-wide";
+    bkBtn.textContent = "⌫";
+    bkBtn.onclick = backspaceKo;
+    d3.appendChild(bkBtn);
+    koContainer.appendChild(d3);
+
+    const d4 = document.createElement("div");
+    d4.className = "key-row";
+    d4.innerHTML = `
+      <button type="button" class="key-btn key-wide" onclick="clearKo()">전체삭제</button>
+      <button type="button" class="key-btn key-space" onclick="pressKoSpace()">띄어쓰기</button>
+    `;
+    koContainer.appendChild(d4);
+  }}
+
+  buildEnKeyboard();
+  buildKoKeyboard();
 
   function loadVoices() {{
     if (!("speechSynthesis" in window)) return;
@@ -994,6 +1089,8 @@ html_code = f"""
     spellText = "";
     koCommitted = "";
     koComp = {{ cho: null, jung: null, jong: "" }};
+    koShift = false;
+    buildKoKeyboard();
     renderDisplays();
     selectTarget("spell");
 
@@ -1250,4 +1347,4 @@ html_code = f"""
 </html>
 """
 
-components.html(html_code, height=1080, scrolling=True)
+components.html(html_code, height=820, scrolling=True)
