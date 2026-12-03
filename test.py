@@ -159,7 +159,7 @@ st.markdown(
     """
     <style>
     .block-container {
-        padding-top: 1.5rem;
+        padding-top: 1.2rem;
         padding-bottom: 2rem;
         max-width: 720px;
     }
@@ -189,10 +189,7 @@ html_code = f"""
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
     -webkit-user-select: none;
     user-select: none;
-  }}
-  input, textarea {{
-    -webkit-user-select: text;
-    user-select: text;
+    -webkit-tap-highlight-color: transparent;
   }}
   body {{
     margin: 0;
@@ -204,7 +201,7 @@ html_code = f"""
     background: #ffffff;
     border: 1px solid #e5e7eb;
     border-radius: 16px;
-    padding: 24px;
+    padding: 20px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.05);
   }}
   .center {{
@@ -215,38 +212,37 @@ html_code = f"""
     background: #eff6ff;
     color: #1d4ed8;
     font-weight: 700;
-    font-size: 13px;
-    padding: 5px 12px;
+    font-size: 12px;
+    padding: 5px 11px;
     border-radius: 999px;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }}
   .badge-strict {{
     background: #fef2f2;
     color: #b91c1c;
-    margin-left: 6px;
+    margin-left: 4px;
   }}
   .title {{
-    font-size: 22px;
+    font-size: 20px;
     font-weight: 800;
-    margin: 8px 0 12px;
+    margin: 6px 0 10px;
     color: #111827;
   }}
   .desc {{
-    font-size: 14px;
+    font-size: 13px;
     color: #4b5563;
-    line-height: 1.65;
-    margin-bottom: 20px;
+    line-height: 1.6;
+    margin-bottom: 18px;
   }}
   .btn {{
     background: #2563eb;
     color: #ffffff;
     border: none;
     border-radius: 10px;
-    padding: 13px 24px;
-    font-size: 16px;
+    padding: 12px 22px;
+    font-size: 15px;
     font-weight: 700;
     cursor: pointer;
-    transition: background 0.15s;
   }}
   .btn:hover {{
     background: #1d4ed8;
@@ -256,8 +252,8 @@ html_code = f"""
     color: #1f2937;
     border: 1px solid #d1d5db;
     border-radius: 8px;
-    padding: 8px 14px;
-    font-size: 14px;
+    padding: 7px 13px;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
   }}
@@ -268,12 +264,12 @@ html_code = f"""
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 14px;
+    margin-bottom: 10px;
     font-size: 14px;
     font-weight: 700;
   }}
   .timer-box {{
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 800;
     color: #2563eb;
   }}
@@ -282,11 +278,11 @@ html_code = f"""
   }}
   .progress-wrap {{
     width: 100%;
-    height: 10px;
+    height: 9px;
     background: #e5e7eb;
     border-radius: 999px;
     overflow: hidden;
-    margin-bottom: 18px;
+    margin-bottom: 14px;
   }}
   .progress-bar {{
     height: 100%;
@@ -298,37 +294,92 @@ html_code = f"""
     background: #f8fafc;
     border: 1px dashed #cbd5e1;
     border-radius: 12px;
-    padding: 16px;
+    padding: 12px;
     text-align: center;
-    margin-bottom: 18px;
-  }}
-  .input-group {{
     margin-bottom: 14px;
   }}
-  .input-group label {{
-    display: block;
-    font-size: 13px;
-    font-weight: 700;
-    color: #374151;
-    margin-bottom: 6px;
-  }}
-  .input-group input {{
-    width: 100%;
-    padding: 12px 14px;
-    font-size: 16px;
+  .answer-box {{
     border: 2px solid #d1d5db;
-    border-radius: 10px;
-    outline: none;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    background: #fafafa;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
   }}
-  .input-group input:focus {{
+  .answer-box.active {{
     border-color: #2563eb;
+    background: #eff6ff;
   }}
-  .warn-inline {{
-    color: #dc2626;
+  .answer-label {{
     font-size: 12px;
     font-weight: 700;
-    margin-top: 5px;
-    min-height: 16px;
+    color: #374151;
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+  }}
+  .answer-display {{
+    min-height: 28px;
+    font-size: 17px;
+    font-weight: 700;
+    color: #111827;
+    word-break: break-all;
+  }}
+  .placeholder-txt {{
+    color: #9ca3af;
+    font-weight: 500;
+    font-size: 14px;
+  }}
+  .keypad-panel {{
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 10px;
+    margin-top: 8px;
+  }}
+  .keypad-title {{
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }}
+  .key-row {{
+    display: flex;
+    gap: 5px;
+    margin-bottom: 6px;
+    justify-content: center;
+  }}
+  .key-btn {{
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #111827;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  }}
+  .key-btn:active {{
+    background: #dbeafe;
+    transform: translateY(1px);
+  }}
+  .key-wide {{
+    flex: 1.7;
+    background: #e2e8f0;
+    font-size: 12px;
+  }}
+  .key-space {{
+    flex: 3.2;
+    background: #ffffff;
+    font-size: 12px;
+    color: #4b5563;
   }}
   .score-big {{
     font-size: 42px;
@@ -374,7 +425,7 @@ html_code = f"""
   .hint-small {{
     font-size: 12px;
     color: #6b7280;
-    margin-top: 6px;
+    margin-top: 5px;
   }}
 </style>
 </head>
@@ -382,13 +433,13 @@ html_code = f"""
 
 <div id="start-screen" class="card center">
   <div class="badge">6과 · 7과 · 8과 통합 출제 | 제한시간 15초</div>
-  <div class="badge badge-strict">🚨 엄격 모드 적용</div>
+  <div class="badge badge-strict">🔒 자체 키보드 · 엄격 모드</div>
   <div class="title">발음을 듣고 스펠링과 뜻을 입력하세요</div>
   <div class="desc">
     • 총 <strong id="q-count">0</strong>문항 / 난이도별 배점(1~3점) 합계 <strong>100점</strong> 자동 구성<br/>
-    • 문제가 시작되면 <strong>영어 발음</strong>이 자동으로 재생됩니다.<br/>
+    • 폰 기본 키보드 대신 <strong>자체 영어/한글 키보드</strong>만 사용해 번역·자동완성을 차단합니다.<br/>
     • <strong>15초</strong> 안에 <strong>영어 스펠링</strong>과 <strong>한글 뜻</strong>을 모두 입력해야 득점합니다.<br/>
-    • <strong>엄격 모드 안내:</strong> 화면 이탈 시 해당 문항 <strong>0점 처리</strong>, 붙여넣기 차단, 스펠링 일괄 입력 감지 시 차단됩니다.
+    • 시험 중 화면 이탈 시 해당 문항은 <strong>0점 처리</strong>됩니다.
   </div>
   <button class="btn" onclick="startQuiz()">▶️ 테스트 시작하기 (소리 켜짐)</button>
 </div>
@@ -411,18 +462,41 @@ html_code = f"""
     <div id="audio-status" class="hint-small">발음이 안 들리면 기기 음량(아이폰은 무음 스위치)을 확인하고 버튼을 눌러주세요.</div>
   </div>
 
-  <div class="input-group">
-    <label for="ans-spell">1. 영어 스펠링</label>
-    <input type="text" id="ans-spell" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="들리는 영어 단어/숙어를 직접 타이핑하세요" />
-    <div id="spell-warn" class="warn-inline"></div>
+  <div id="box-spell" class="answer-box active" onclick="selectTarget('spell')">
+    <div class="answer-label">
+      <span>1. 영어 스펠링 (자체 영문 키보드)</span>
+      <span style="color:#2563eb;">입력중</span>
+    </div>
+    <div id="disp-spell" class="answer-display"><span class="placeholder-txt">아래 영어 키보드로 입력하세요</span></div>
   </div>
 
-  <div class="input-group">
-    <label for="ans-meaning">2. 한글 뜻</label>
-    <input type="text" id="ans-meaning" autocomplete="off" placeholder="한글 뜻을 입력하세요 (예: 공유하다)" />
+  <div id="box-meaning" class="answer-box" onclick="selectTarget('meaning')">
+    <div class="answer-label">
+      <span>2. 한글 뜻 (자체 한글 키보드)</span>
+      <span id="tag-meaning" style="color:#6b7280;">터치해서 선택</span>
+    </div>
+    <div id="disp-meaning" class="answer-display"><span class="placeholder-txt">아래 한글 키보드로 입력하세요</span></div>
   </div>
 
-  <div style="text-align:right; margin-top:16px;">
+  <!-- 자체 영어 키보드 -->
+  <div id="panel-en" class="keypad-panel">
+    <div class="keypad-title">
+      <span>🔤 자체 영어 키보드</span>
+      <button type="button" class="btn-sub" style="padding:4px 9px; font-size:11px;" onclick="selectTarget('meaning')">뜻 입력칸으로 이동 →</button>
+    </div>
+    <div id="en-keys"></div>
+  </div>
+
+  <!-- 자체 한글 키보드 -->
+  <div id="panel-ko" class="keypad-panel">
+    <div class="keypad-title">
+      <span>🇰🇷 자체 한글 키보드</span>
+      <button type="button" class="btn-sub" style="padding:4px 9px; font-size:11px;" onclick="selectTarget('spell')">← 스펠링 입력칸으로 이동</button>
+    </div>
+    <div id="ko-keys"></div>
+  </div>
+
+  <div style="text-align:right; margin-top:12px;">
     <button type="button" class="btn" style="padding:10px 20px; font-size:15px;" onclick="submitCurrent({{ isTimeout: false, isViolation: false }})">제출 및 다음 문제 →</button>
   </div>
 </div>
@@ -457,10 +531,6 @@ html_code = f"""
 <script>
   const QUESTIONS = {quiz_json};
   const TIME_LIMIT = 15.0;
-
-  // 스펠링 일괄 입력(번역/치환) 의심 판정 기준
-  const BULK_PASTE_MAX_MS = 90;
-  const BULK_MIN_CHARS = 3;
 
   const SYNONYM_GROUPS = [
     ["공유하다", "나누다", "함께쓰다"],
@@ -548,6 +618,34 @@ html_code = f"""
     ["외모가특이한", "우스꽝스럽게생긴", "이상하게생긴", "특이하게생긴", "웃기게생긴"]
   ];
 
+  // 한글 조합 엔진 상태
+  const CHOSUNG = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+  const JUNGSUNG = ["ㅏ","ㅐ","ㅑ","ㅒ","ㅓ","ㅔ","ㅕ","ㅖ","ㅗ","ㅘ","ㅙ","ㅚ","ㅛ","ㅜ","ㅝ","ㅞ","ㅟ","ㅠ","ㅡ","ㅢ","ㅣ"];
+  const JONGSUNG = ["","ㄱ","ㄲ","ㄳ","ㄴ","ㄵ","ㄶ","ㄷ","ㄹ","ㄺ","ㄻ","ㄼ","冷凍_PLACEHOLDER","ㄹㅌ","ㄹㅍ","ㅀ","ㅁ","ㅂ","ㅄ","ㅅ","ㅆ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"].map(x => x === "冷凍_PLACEHOLDER" ? "ㄽ" : x);
+
+  const DOUBLE_JUNG = {{
+    "ㅗㅏ": "ㅘ", "ㅗㅐ": "ㅙ", "ㅗㅣ": "ㅚ",
+    "ㅜㅓ": "ㅝ", "ㅜㅔ": "ㅞ", "ㅜㅣ": "ㅟ",
+    "ㅡㅣ": "ㅢ"
+  }};
+  const DOUBLE_JONG = {{
+    "ㄱㅅ": "ㄳ", "ㄴㅈ": "ㄵ", "ㄴㅎ": "ㄶ",
+    "ㄹㄱ": "ㄹㄱ", "ㄹㅁ": "ㄻ", "ㄹㅂ": "ㄼ",
+    "ㄹㅅ": "ㄽ", "ㄹㅌ": "ㄹㅌ", "ㄹㅍ": "ㄹㅍ",
+    "ㄹㅎ": "ㅀ", "ㅂㅅ": "ㅄ"
+  }};
+  const SPLIT_JONG = {{
+    "ㄳ": ["ㄱ", "ㅅ"], "ㄵ": ["ㄴ", "ㅈ"], "ㄶ": ["ㄴ", "ㅎ"],
+    "ㄺ": ["ㄹ", "ㄱ"], "ㄻ": ["ㄹ", "ㅁ"], "ㄼ": ["ㄹ", "ㅂ"],
+    "ㄽ": ["ㄹ", "ㅅ"], "ㄾ": ["ㄹ", "ㅌ"], "ㄿ": ["ㄹ", "ㅍ"],
+    "ㅀ": ["ㄹ", "ㅎ"], "ㅄ": ["ㅂ", "ㅅ"]
+  }};
+
+  let spellText = "";
+  let koCommitted = "";
+  let koComp = {{ cho: null, jung: null, jong: "" }}; // 현재 조합 중인 한 글자
+  let activeField = "spell";
+
   let currentIndex = 0;
   let timerInterval = null;
   let startTime = 0;
@@ -556,14 +654,251 @@ html_code = f"""
   let isTransitioning = false;
   let isQuizActive = false;
   let violationCount = 0;
-  let bulkFlagCountThisQuestion = 0;
-  let totalBulkFlagCount = 0;
-  let lastSpellLen = 0;
-  let lastSpellInputAt = 0;
   let availableVoices = [];
 
   document.getElementById("q-count").innerText = QUESTIONS.length;
   document.getElementById("q-total").innerText = QUESTIONS.length;
+
+  function composeHangul(cho, jung, jong) {{
+    if (!cho && !jung) return jong || "";
+    if (cho && !jung) return cho;
+    const cIdx = CHOSUNG.indexOf(cho);
+    const jIdx = JUNGSUNG.indexOf(jung);
+    const tIdx = jong ? JONGSUNG.indexOf(jong) : 0;
+    if (cIdx < 0 || jIdx < 0 || tIdx < 0) return (cho || "") + (jung || "") + (jong || "");
+    return String.fromCharCode(0xAC00 + (cIdx * 21 + jIdx) * 28 + tIdx);
+  }}
+
+  function getFullMeaningText() {{
+    return koCommitted + composeHangul(koComp.cho, koComp.jung, koComp.jong);
+  }}
+
+  function renderDisplays() {{
+    const spEl = document.getElementById("disp-spell");
+    const mnEl = document.getElementById("disp-meaning");
+
+    if (spellText) {{
+      spEl.textContent = spellText;
+    }} else {{
+      spEl.innerHTML = '<span class="placeholder-txt">아래 영어 키보드로 입력하세요</span>';
+    }}
+
+    const fullKo = getFullMeaningText();
+    if (fullKo) {{
+      mnEl.textContent = fullKo;
+    }} else {{
+      mnEl.innerHTML = '<span class="placeholder-txt">아래 한글 키보드로 입력하세요</span>';
+    }}
+  }}
+
+  function selectTarget(field) {{
+    activeField = field;
+    const boxSp = document.getElementById("box-spell");
+    const boxMn = document.getElementById("box-meaning");
+    const panelEn = document.getElementById("panel-en");
+    const panelKo = document.getElementById("panel-ko");
+
+    if (field === "spell") {{
+      boxSp.classList.add("active");
+      boxMn.classList.remove("active");
+      boxSp.querySelector(".answer-label").lastElementChild.textContent = "입력중";
+      boxSp.querySelector(".answer-label").lastElementChild.style.color = "#2563eb";
+      boxMn.querySelector(".answer-label").lastElementChild.textContent = "터치해서 선택";
+      boxMn.querySelector(".answer-label").lastElementChild.style.color = "#6b7280";
+      panelEn.style.display = "block";
+      panelKo.style.display = "none";
+    }} else {{
+      boxMn.classList.add("active");
+      boxSp.classList.remove("active");
+      boxMn.querySelector(".answer-label").lastElementChild.textContent = "입력중";
+      boxMn.querySelector(".answer-label").lastElementChild.style.color = "#2563eb";
+      boxSp.querySelector(".answer-label").lastElementChild.textContent = "터치해서 선택";
+      boxSp.querySelector(".answer-label").lastElementChild.style.color = "#6b7280";
+      panelKo.style.display = "block";
+      panelEn.style.display = "none";
+    }}
+  }}
+
+  function pressEnKey(ch) {{
+    selectTarget("spell");
+    spellText += ch;
+    renderDisplays();
+  }}
+
+  function backspaceEn() {{
+    selectTarget("spell");
+    spellText = spellText.slice(0, -1);
+    renderDisplays();
+  }}
+
+  function clearEn() {{
+    selectTarget("spell");
+    spellText = "";
+    renderDisplays();
+  }}
+
+  function flushKoComp() {{
+    const cur = composeHangul(koComp.cho, koComp.jung, koComp.jong);
+    if (cur) koCommitted += cur;
+    koComp = {{ cho: null, jung: null, jong: "" }};
+  }}
+
+  function pressKoJamo(jamo) {{
+    selectTarget("meaning");
+    const isVowel = JUNGSUNG.includes(jamo);
+
+    if (!isVowel) {{
+      // 자음 입력
+      if (!koComp.cho && !koComp.jung) {{
+        koComp.cho = jamo;
+      }} else if (koComp.cho && !koComp.jung) {{
+        flushKoComp();
+        koComp.cho = jamo;
+      }} else if (koComp.cho && koComp.jung && !koComp.jong) {{
+        if (JONGSUNG.includes(jamo)) {{
+          koComp.jong = jamo;
+        }} else {{
+          flushKoComp();
+          koComp.cho = jamo;
+        }}
+      }} else if (koComp.cho && koComp.jung && koComp.jong) {{
+        const combined = DOUBLE_JONG[koComp.jong + jamo];
+        if (combined && JONGSUNG.includes(combined)) {{
+          koComp.jong = combined;
+        }} else {{
+          flushKoComp();
+          koComp.cho = jamo;
+        }}
+      }}
+    }} else {{
+      // 모음 입력
+      if (!koComp.cho && !koComp.jung) {{
+        flushKoComp();
+        koCommitted += jamo;
+      }} else if (koComp.cho && !koComp.jung) {{
+        koComp.jung = jamo;
+      }} else if (koComp.cho && koComp.jung && !koComp.jong) {{
+        const dbl = DOUBLE_JUNG[koComp.jung + jamo];
+        if (dbl) {{
+          koComp.jung = dbl;
+        }} else {{
+          flushKoComp();
+          koCommitted += jamo;
+        }}
+      }} else if (koComp.cho && koComp.jung && koComp.jong) {{
+        // 받침이 초성으로 넘어가는 연음 처리
+        const split = SPLIT_JONG[koComp.jong];
+        if (split) {{
+          koComp.jong = split[0];
+          flushKoComp();
+          koComp.cho = split[1];
+          koComp.jung = jamo;
+        }} else if (CHOSUNG.includes(koComp.jong)) {{
+          const nextCho = koComp.jong;
+          koComp.jong = "";
+          flushKoComp();
+          koComp.cho = nextCho;
+          koComp.jung = jamo;
+        }} else {{
+          flushKoComp();
+          koCommitted += jamo;
+        }}
+      }}
+    }}
+    renderDisplays();
+  }}
+
+  function pressKoSpace() {{
+    selectTarget("meaning");
+    flushKoComp();
+    koCommitted += " ";
+    renderDisplays();
+  }}
+
+  function backspaceKo() {{
+    selectTarget("meaning");
+    if (koComp.jong) {{
+      const split = SPLIT_JONG[koComp.jong];
+      koComp.jong = split ? split[0] : "";
+    }} else if (koComp.jung) {{
+      koComp.jung = null;
+    }} else if (koComp.cho) {{
+      koComp.cho = null;
+    }} else if (koCommitted.length > 0) {{
+      koCommitted = koCommitted.slice(0, -1);
+    }}
+    renderDisplays();
+  }}
+
+  function clearKo() {{
+    selectTarget("meaning");
+    koCommitted = "";
+    koComp = {{ cho: null, jung: null, jong: "" }};
+    renderDisplays();
+  }}
+
+  function buildKeyboards() {{
+    const enRows = [
+      ["q","w","e","r","t","y","u","i","o","p"],
+      ["a","s","d","f","g","h","j","k","l"],
+      ["z","x","c","v","b","n","m","-"]
+    ];
+    const enContainer = document.getElementById("en-keys");
+    enContainer.innerHTML = "";
+    enRows.forEach(row => {{
+      const div = document.createElement("div");
+      div.className = "key-row";
+      row.forEach(k => {{
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "key-btn";
+        btn.textContent = k;
+        btn.onclick = () => pressEnKey(k);
+        div.appendChild(btn);
+      }});
+      enContainer.appendChild(div);
+    }});
+    const enBottom = document.createElement("div");
+    enBottom.className = "key-row";
+    enBottom.innerHTML = `
+      <button type="button" class="key-btn key-wide" onclick="clearEn()">전체삭제</button>
+      <button type="button" class="key-btn key-space" onclick="pressEnKey(' ')">공백 (Space)</button>
+      <button type="button" class="key-btn key-wide" onclick="backspaceEn()">⌫ 지우기</button>
+    `;
+    enContainer.appendChild(enBottom);
+
+    const koRows = [
+      ["ㄱ","ㄴ","ㄷ","ㄹ","ㅁ","ㅂ","ㅅ","ㅇ","ㅈ","ㅊ"],
+      ["ㅋ","ㅌ","ㅍ","ㅎ","ㄲ","ㄸ","ㅃ","ㅆ","ㅉ"],
+      ["ㅏ","ㅐ","ㅑ","ㅒ","ㅓ","ㅔ","ㅕ","ㅖ","ㅗ","ㅜ","ㅡ","ㅣ"],
+      ["ㅘ","ㅙ","ㅚ","ㅝ","ㅞ","ㅟ","ㅢ"]
+    ];
+    const koContainer = document.getElementById("ko-keys");
+    koContainer.innerHTML = "";
+    koRows.forEach(row => {{
+      const div = document.createElement("div");
+      div.className = "key-row";
+      row.forEach(j => {{
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "key-btn";
+        btn.textContent = j;
+        btn.onclick = () => pressKoJamo(j);
+        div.appendChild(btn);
+      }});
+      koContainer.appendChild(div);
+    }});
+    const koBottom = document.createElement("div");
+    koBottom.className = "key-row";
+    koBottom.innerHTML = `
+      <button type="button" class="key-btn key-wide" onclick="clearKo()">전체삭제</button>
+      <button type="button" class="key-btn key-space" onclick="pressKoSpace()">띄어쓰기</button>
+      <button type="button" class="key-btn key-wide" onclick="backspaceKo()">⌫ 지우기</button>
+    `;
+    koContainer.appendChild(koBottom);
+  }}
+
+  buildKeyboards();
 
   function loadVoices() {{
     if (!("speechSynthesis" in window)) return;
@@ -576,9 +911,7 @@ html_code = f"""
   }}
 
   function pickEnglishVoice() {{
-    if (!availableVoices.length) {{
-      loadVoices();
-    }}
+    if (!availableVoices.length) loadVoices();
     return (
       availableVoices.find(v => v.lang === "en-US") ||
       availableVoices.find(v => v.lang && v.lang.toLowerCase().startsWith("en-us")) ||
@@ -593,7 +926,6 @@ html_code = f"""
       if (statusEl) statusEl.innerText = "이 브라우저는 음성 합성을 지원하지 않습니다. 크롬/사파리로 열어주세요.";
       return;
     }}
-
     try {{
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
@@ -653,27 +985,21 @@ html_code = f"""
     currentIndex = 0;
     results = [];
     violationCount = 0;
-    totalBulkFlagCount = 0;
     isQuizActive = true;
     loadQuestion();
   }}
 
   function loadQuestion() {{
     isTransitioning = false;
-    bulkFlagCountThisQuestion = 0;
-    lastSpellLen = 0;
-    lastSpellInputAt = 0;
+    spellText = "";
+    koCommitted = "";
+    koComp = {{ cho: null, jung: null, jong: "" }};
+    renderDisplays();
+    selectTarget("spell");
 
     const q = QUESTIONS[currentIndex];
     document.getElementById("q-num").innerText = currentIndex + 1;
     document.getElementById("q-meta").innerText = `(${{q.lesson}} · ${{q.score}}점)`;
-    document.getElementById("spell-warn").innerText = "";
-
-    const spellInput = document.getElementById("ans-spell");
-    const meaningInput = document.getElementById("ans-meaning");
-    spellInput.value = "";
-    meaningInput.value = "";
-    spellInput.focus();
 
     speakWord(q.word);
 
@@ -693,37 +1019,6 @@ html_code = f"""
       }}
     }}, 50);
   }}
-
-  // 스펠링 입력칸에서 한 번에 여러 글자가 치환/유입되는 현상 감지
-  const spellInputEl = document.getElementById("ans-spell");
-  spellInputEl.addEventListener("input", function(e) {{
-    const now = performance.now();
-    const curLen = this.value.length;
-    const deltaLen = curLen - lastSpellLen;
-    const elapsedSinceLast = lastSpellInputAt > 0 ? (now - lastSpellInputAt) : Infinity;
-
-    const isReplacementType =
-      e.inputType === "insertReplacementText" ||
-      e.inputType === "insertFromPaste" ||
-      e.inputType === "insertFromDrop";
-
-    const isBurstInsert =
-      deltaLen >= BULK_MIN_CHARS && elapsedSinceLast <= BULK_PASTE_MAX_MS;
-
-    if (isReplacementType || isBurstInsert) {{
-      this.value = "";
-      lastSpellLen = 0;
-      lastSpellInputAt = now;
-      bulkFlagCountThisQuestion += 1;
-      totalBulkFlagCount += 1;
-      document.getElementById("spell-warn").innerText =
-        "⚠️ 한 번에 입력/치환된 스펠링이 차단되었습니다. 한 글자씩 직접 타이핑해 주세요.";
-      return;
-    }}
-
-    lastSpellLen = curLen;
-    lastSpellInputAt = now;
-  }});
 
   function updateTimerUI(remain) {{
     const timerText = document.getElementById("timer-text");
@@ -825,9 +1120,10 @@ html_code = f"""
       violationCount += 1;
     }}
 
+    flushKoComp();
     const q = QUESTIONS[currentIndex];
-    const userSpell = document.getElementById("ans-spell").value.trim();
-    const userMeaning = document.getElementById("ans-meaning").value.trim();
+    const userSpell = spellText.trim();
+    const userMeaning = koCommitted.trim();
 
     const spellOk = !isViolation && (normalizeSpell(userSpell) === normalizeSpell(q.word));
     const meaningOk = !isViolation && checkMeaning(userMeaning, q.meaning);
@@ -845,8 +1141,7 @@ html_code = f"""
       meaningOk,
       isCorrect,
       isTimeout,
-      isViolation,
-      bulkFlagged: bulkFlagCountThisQuestion > 0
+      isViolation
     }});
 
     currentIndex++;
@@ -879,12 +1174,6 @@ html_code = f"""
     }}
   }});
 
-  ["ans-spell", "ans-meaning"].forEach(id => {{
-    const el = document.getElementById(id);
-    el.addEventListener("paste", e => e.preventDefault());
-    el.addEventListener("contextmenu", e => e.preventDefault());
-  }});
-
   function showResults() {{
     isQuizActive = false;
     window.speechSynthesis.cancel();
@@ -903,17 +1192,16 @@ html_code = f"""
 
     const banner = document.getElementById("violation-summary");
     banner.style.display = "block";
-    if (violationCount > 0 || totalBulkFlagCount > 0) {{
+    if (violationCount > 0) {{
       banner.style.background = "#fef2f2";
       banner.style.borderColor = "#fecaca";
       banner.style.color = "#991b1b";
-      banner.innerText =
-        `⚠️ 화면 이탈 ${{violationCount}}회 / 스펠링 일괄입력 차단 ${{totalBulkFlagCount}}회`;
+      banner.innerText = `⚠️ 화면 이탈 감지 횟수: ${{violationCount}}회 (이탈된 문항은 0점 처리됨)`;
     }} else {{
       banner.style.background = "#f0fdf4";
       banner.style.borderColor = "#bbf7d0";
       banner.style.color = "#166534";
-      banner.innerText = `✅ 화면 이탈 0회 · 일괄입력 차단 0회 (정상 응시)`;
+      banner.innerText = `✅ 화면 이탈 감지 횟수: 0회 (정상 응시)`;
     }}
 
     renderTable(results);
@@ -926,7 +1214,6 @@ html_code = f"""
       const tr = document.createElement("tr");
       const spellMark = r.spellOk ? "✅" : "❌";
       const meanMark = r.meaningOk ? "✅" : "❌";
-      const bulkTag = r.bulkFlagged ? `<br/><span style="color:#b91c1c; font-size:11px;">(일괄입력 감지됨)</span>` : "";
       let statusLabel = "오답";
       if (r.isCorrect) statusLabel = `+${{r.score}}점`;
       else if (r.isViolation) statusLabel = "화면이탈(0점)";
@@ -940,7 +1227,7 @@ html_code = f"""
           <span style="color:#374151;">${{r.meaning}}</span>
         </td>
         <td>
-          ${{spellMark}} ${{r.userSpell}}${{bulkTag}}<br/>
+          ${{spellMark}} ${{r.userSpell}}<br/>
           ${{meanMark}} ${{r.userMeaning}}
         </td>
         <td class="${{r.isCorrect ? 'ok' : 'no'}}">
@@ -958,23 +1245,9 @@ html_code = f"""
       renderTable(results);
     }}
   }}
-
-  document.getElementById("ans-spell").addEventListener("keydown", function(e) {{
-    if (e.key === "Enter") {{
-      e.preventDefault();
-      document.getElementById("ans-meaning").focus();
-    }}
-  }});
-
-  document.getElementById("ans-meaning").addEventListener("keydown", function(e) {{
-    if (e.key === "Enter") {{
-      e.preventDefault();
-      submitCurrent({{ isTimeout: false, isViolation: false }});
-    }}
-  }});
 </script>
 </body>
 </html>
 """
 
-components.html(html_code, height=820, scrolling=True)
+components.html(html_code, height=1080, scrolling=True)
